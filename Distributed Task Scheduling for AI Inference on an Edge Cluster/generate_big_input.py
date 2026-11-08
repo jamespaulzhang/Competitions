@@ -2,72 +2,72 @@ import random
 
 def generate_big_input(N=8, M=200, seed=42, filename="input.txt"):
     """
-    生成大型测试用例文件
+    Generate a large test case file
     
-    参数:
-        N: 服务器类型数量（默认为8，范围1-10）
-        M: 用户数量（默认为200，范围1-500）
-        seed: 随机种子（默认为42，确保结果可复现）
-        filename: 输出文件名（默认为"input.txt"）
+    Args:
+        N: number of server types (default 8, range 1-10)
+        M: number of users (default 200, range 1-500)
+        seed: random seed (default 42, for reproducibility)
+        filename: output file name (default "input.txt")
     
-    生成内容:
-        1. 服务器配置（N行，每行：NPU数量 推理速度系数 内存大小）
-        2. 用户需求（M行，每行：起始时间 截止时间 样本总数）
-        3. 通信延迟矩阵（N行，每行M个延迟值）
-        4. 模型参数（M行，每行：a_i b_i）
+    Generated content:
+        1. Server configs (N lines: NPU count, speed coefficient, memory size)
+        2. User demands (M lines: start time, deadline, total samples)
+        3. Communication latency matrix (N lines of M values)
+        4. Model parameters (M lines: a_i b_i)
     """
-    # 设置随机种子，确保生成的数据可复现
+    # Set the random seed so the data is reproducible
     random.seed(seed)
     
     with open(filename, "w") as f:
-        # 1. 写服务器类型数量（N）
+        # 1. Write the number of server types (N)
         f.write(f"{N}\n")
         
-        # 2. 为每个服务器类型生成配置
+        # 2. Generate the configuration of each server type
         for i in range(N):
-            # gi: 每个服务器的NPU数量（4-8个）
+            # gi: number of NPUs per server (4-8)
             gi = random.randint(4, 8)
-            # ki: 推理速度系数（2-8，整数）
+            # ki: inference speed coefficient (integer, 2-8)
             ki = random.randint(2, 8)
-            # mi: 每个NPU的内存大小（8000-20000 MB）
+            # mi: memory size of each NPU (8000-20000 MB)
             mi = random.randint(8000, 20000)
             f.write(f"{gi} {ki} {mi}\n")
         
-        # 3. 写用户数量（M）
+        # 3. Write the number of users (M)
         f.write(f"{M}\n")
         
-        # 4. 为每个用户生成需求
+        # 4. Generate each user's demand
         for i in range(M):
-            # si: 用户起始时间（0-100000毫秒）
+            # si: user start time (0-100000 ms)
             si = random.randint(0, 100000)
-            # 时间窗口长度（20000-100000毫秒）
+            # Time window length (20000-100000 ms)
             duration = random.randint(20000, 100000)
-            # ei: 用户截止时间（起始时间 + 窗口长度）
+            # ei: user deadline (start time + window length)
             ei = si + duration
-            # cnti: 需要处理的样本总数（1000-6000个）
+            # cnti: total samples to process (1000-6000)
             cnti = random.randint(1000, 6000)
             f.write(f"{si} {ei} {cnti}\n")
         
-        # 5. 生成通信延迟矩阵（N×M矩阵）
-        # 每个延迟值在10-20毫秒之间
+        # 5. Generate the communication latency matrix (N x M)
+        # Each latency is between 10 and 20 ms
         for i in range(N):
-            # 为每个服务器类型生成M个延迟值（对应M个用户）
+            # M latency values per server type (one per user)
             latency_row = " ".join(str(random.randint(10, 20)) for _ in range(M))
             f.write(f"{latency_row}\n")
         
-        # 6. 生成模型参数（每个用户的a_i和b_i）
+        # 6. Generate model parameters (a_i and b_i for each user)
         for i in range(M):
-            # ai: 内存与批大小的线性系数（10-20）
+            # ai: linear coefficient of memory vs. batch size (10-20)
             ai = random.randint(10, 20)
-            # bi: 内存与批大小的常数项（100-200）
+            # bi: constant term of memory vs. batch size (100-200)
             bi = random.randint(100, 200)
             f.write(f"{ai} {bi}\n")
     
-    print(f"测试用例已生成并保存到 {filename}")
-    print(f"服务器类型: {N}, 用户数量: {M}")
+    print(f"Test case generated and saved to {filename}")
+    print(f"Server types: {N}, users: {M}")
 
 
-# 调用生成函数
-# 默认生成包含8种服务器类型和200个用户的测试用例
+# Call the generator
+# By default, generate a test case with 8 server types and 200 users
 if __name__ == "__main__":
     generate_big_input()
